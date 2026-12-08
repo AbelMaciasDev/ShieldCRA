@@ -13,7 +13,7 @@ OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
 OSV_VULN_URL = "https://api.osv.dev/v1/vulns/{vuln_id}"
 
 # Ecosistemas soportados directamente por la API pública de OSV.dev
-OSV_ECOSYSTEMS = {"PyPI", "npm", "Maven", "Go", "crates.io", "Pub"}
+OSV_ECOSYSTEMS = {"PyPI", "npm", "Maven", "Go", "crates.io", "Pub", "Packagist"}
 
 # Base curada de CVEs célebres/frecuentes para garantizar detección fiable en modo offline o pruebas
 OFFLINE_KNOWN_CVES: list[dict[str, Any]] = [

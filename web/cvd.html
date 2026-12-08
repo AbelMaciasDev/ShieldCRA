@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coordinated Vulnerability Disclosure (CVD) Portal — ShieldCRA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M32 52s16-8 16-20V16l-16-6-16 6v16c0 12 16 20 16 20z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='m25 32 5 5 10-10' fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -15,6 +16,7 @@
         <span class="brand-tag" data-i18n="cvd_nav_tag">CVD PORTAL</span>
       </a>
       <div class="nav-actions">
+        <button class="icon-btn" id="cvd-theme-toggle" aria-label="Toggle theme">☀️</button>
         <select class="lang-select" id="cvd-lang-select" aria-label="Language">
           <option value="en">EN · English</option>
           <option value="es">ES · Español</option>
@@ -85,10 +87,22 @@
 
   <script src="/static/i18n.js"></script>
   <script>
-    /* Sincroniza el portal público CVD con el motor i18n de 6 idiomas */
+    /* Sincroniza tema claro/oscuro y el motor i18n de 6 idiomas en el portal CVD */
     const { getLang, setLang, t, applyDomTranslations } = window.ShieldI18n;
     const slug = window.location.pathname.split("/").filter(Boolean).pop();
     let loadedOrg = null;
+
+    function applyCvdTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("shieldcra_theme", next);
+      document.getElementById("cvd-theme-toggle").textContent = next === "dark" ? "☀️" : "🌙";
+    }
+    applyCvdTheme(localStorage.getItem("shieldcra_theme") || "dark");
+    document.getElementById("cvd-theme-toggle").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyCvdTheme(cur === "dark" ? "light" : "dark");
+    });
 
     function refreshCvdText() {
       document.title = t("cvd_page_title");

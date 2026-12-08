@@ -1,0 +1,7 @@
+# RFC 9116 security.txt — ShieldCRA (EU Cyber Resilience Act Compliance Platform)
+Contact: mailto:security@shieldcra.eu
+Contact: https://shieldcra-eu.onrender.com/security/nordicedge-iot
+Expires: 2028-12-31T00:00:00Z
+Preferred-Languages: en, es, de, fr, it, pt
+Policy: https://github.com/AbelMaciasDev/ShieldCRA/blob/main/SECURITY.md
+Canonical: https://shieldcra-eu.onrender.com/.well-known/security.txt

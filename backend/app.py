@@ -558,7 +558,7 @@ def get_dashboard(user: dict[str, Any] = Depends(get_current_user)) -> dict[str,
     )
     releases = db.fetch_all(
         """
-        SELECT r.id, r.product_id, p.name AS product_name, r.version, r.cra_score, r.grade,
+        SELECT r.id, r.product_id, p.name AS product_name, p.slug AS product_slug, r.version, r.cra_score, r.grade,
                r.components_count, r.vuln_critical, r.vuln_high, r.ai_components_count,
                r.bsi_compliant, r.payload_sha256, r.previous_hash, r.chain_hash,
                r.retention_until, r.created_at
@@ -748,6 +748,93 @@ def verify_vault_chain(user: dict[str, Any] = Depends(get_current_user)) -> dict
         "broken_release_ids": broken_ids,
         "head_chain_hash": expected_prev if releases else None,
     }
+
+
+@app.get("/api/v1/releases/{release_id}")
+def get_release_detail(
+    release_id: int, user: dict[str, Any] = Depends(get_current_user)
+) -> dict[str, Any]:
+    """Devuelve el detalle completo de un release archivado para el Inspector de Bóveda."""
+    rel = db.fetch_one(
+        """
+        SELECT r.*, p.name AS product_name, p.slug AS product_slug, p.cra_class
+        FROM releases r
+        JOIN products p ON p.id = r.product_id
+        WHERE r.id = ? AND r.org_id = ?
+        """,
+        (release_id, user["org_id"]),
+    )
+    if not rel:
+        raise HTTPException(status_code=404, detail="Release not found.")
+    report_data = json.loads(rel["report_json"])
+    return {
+        "id": rel["id"],
+        "product_name": rel["product_name"],
+        "product_slug": rel["product_slug"],
+        "cra_class": rel["cra_class"],
+        "version": rel["version"],
+        "cra_score": rel["cra_score"],
+        "grade": rel["grade"],
+        "bsi_compliant": bool(rel["bsi_compliant"]),
+        "payload_sha256": rel["payload_sha256"],
+        "previous_hash": rel["previous_hash"],
+        "chain_hash": rel["chain_hash"],
+        "retention_until": rel["retention_until"],
+        "created_at": rel["created_at"],
+        "report": report_data,
+    }
+
+
+@app.get("/api/v1/badge/{org_slug}/{product_slug}.svg")
+def get_public_cra_badge(org_slug: str, product_slug: str) -> Response:
+    """Genera un badge SVG dinámico estilo Shields.io con la última puntuación CRA del producto."""
+    row = db.fetch_one(
+        """
+        SELECT r.cra_score, r.grade, r.version
+        FROM releases r
+        JOIN products p ON p.id = r.product_id
+        JOIN organizations o ON o.id = r.org_id
+        WHERE o.slug = ? AND p.slug = ?
+        ORDER BY r.id DESC LIMIT 1
+        """,
+        (org_slug, product_slug),
+    )
+    if row:
+        score = int(row["cra_score"])
+        grade = str(row["grade"])
+        right_text = f"{score}/100 ({grade})"
+        color = "#10b981" if score >= 75 else ("#f59e0b" if score >= 50 else "#ef4444")
+    else:
+        right_text = "unscanned"
+        color = "#64748b"
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="174" height="22" role="img" aria-label="ShieldCRA: {right_text}">
+  <linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-opacity=".12"/></linearGradient>
+  <clipPath id="r"><rect width="174" height="22" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="78" height="22" fill="#0f172a"/>
+    <rect x="78" width="96" height="22" fill="{color}"/>
+    <rect width="174" height="22" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="600">
+    <text x="39" y="15">ShieldCRA</text>
+    <text x="126" y="15">{right_text}</text>
+  </g>
+</svg>"""
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
+@app.get("/.well-known/security.txt", response_class=PlainTextResponse)
+def get_root_security_txt() -> str:
+    """Expone el archivo RFC 9116 security.txt propio de la plataforma ShieldCRA."""
+    sec_file = Path(__file__).resolve().parent.parent / ".well-known" / "security.txt"
+    if sec_file.exists():
+        return sec_file.read_text(encoding="utf-8")
+    return "Contact: mailto:security@shieldcra.eu\nPreferred-Languages: en, es, de, fr, it, pt\n"
 
 
 @app.get("/api/v1/releases/{release_id}/sbom")

@@ -63,6 +63,20 @@ class TestShieldCRAEngine(unittest.TestCase):
         self.assertEqual(len(docker_comps), 1)
         self.assertEqual(docker_comps[0].component_type, "container")
 
+        gradle_comps = parse_manifest(
+            "build.gradle.kts",
+            'dependencies {\n  implementation("org.springframework.boot:spring-boot-starter-web:3.3.5")\n}\n',
+        )
+        self.assertEqual(len(gradle_comps), 1)
+        self.assertEqual(gradle_comps[0].ecosystem, "Maven")
+
+        php_comps = parse_manifest(
+            "composer.json",
+            json.dumps({"require": {"php": "^8.3", "symfony/http-foundation": "7.1.5"}}),
+        )
+        self.assertEqual(len(php_comps), 1)
+        self.assertEqual(php_comps[0].ecosystem, "Packagist")
+
     def test_cyclonedx_and_bsi_validation(self) -> None:
         comps = parse_manifest("requirements.txt", "fastapi==0.115.0\nrequests==2.32.3\n")
         sbom = generate_cyclonedx_16("eu-gateway", "1.2.0", comps)

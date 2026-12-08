@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:19515380-d923-45ec-8647-351fac6cf841",
+  "serialNumber": "urn:uuid:f3f79a4e-b8d2-4bb5-9268-e0d2cd34e905",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T13:29:54Z",
+    "timestamp": "2026-12-08T15:49:56Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -16,7 +16,7 @@
         {
           "type": "application",
           "name": "ShieldCRA",
-          "version": "1.0.0",
+          "version": "1.1.0",
           "publisher": "ShieldCRA EU Compliance"
         }
       ]
@@ -40,10 +40,10 @@
     },
     "component": {
       "type": "application",
-      "bom-ref": "app:ShieldCRA@1.0.0",
+      "bom-ref": "app:ShieldCRA@1.1.0",
       "name": "ShieldCRA",
-      "version": "1.0.0",
-      "purl": "pkg:generic/ShieldCRA@1.0.0"
+      "version": "1.1.0",
+      "purl": "pkg:generic/ShieldCRA@1.1.0"
     }
   },
   "components": [
@@ -401,7 +401,7 @@
   ],
   "dependencies": [
     {
-      "ref": "app:ShieldCRA@1.0.0",
+      "ref": "app:ShieldCRA@1.1.0",
       "dependsOn": [
         "pkg:docker/python@3.12-slim",
         "pkg:pypi/click@8.1.7",

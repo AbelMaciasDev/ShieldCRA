@@ -165,8 +165,22 @@ class TestShieldCRAAPI(unittest.TestCase):
         self.assertEqual(verify.status_code, 200)
         self.assertTrue(verify.json()["valid"])
 
-        # 4. Descarga real de PDFs Anexo VII y Anexo V (Declaración de Conformidad CE)
+        # 4. Inspector de detalle de release, Badge SVG dinámico y descarga de PDFs Anexo VII / V
         first_rel_id = d["releases"][0]["id"]
+        rel_detail = self._req("GET", f"/api/v1/releases/{first_rel_id}", headers=headers)
+        self.assertEqual(rel_detail.status_code, 200)
+        self.assertIn("report", rel_detail.json())
+        self.assertIn("chain_hash", rel_detail.json())
+
+        badge_svg = self._req("GET", "/api/v1/badge/nordicedge-iot/nordicedge-gateway.svg")
+        self.assertEqual(badge_svg.status_code, 200)
+        self.assertIn("<svg", badge_svg.text)
+        self.assertIn("ShieldCRA", badge_svg.text)
+
+        root_sec = self._req("GET", "/.well-known/security.txt")
+        self.assertEqual(root_sec.status_code, 200)
+        self.assertIn("Preferred-Languages: en, es, de, fr, it, pt", root_sec.text)
+
         pdf7 = self._req(
             "GET", f"/api/v1/releases/{first_rel_id}/pdf/annex-vii", headers=headers
         )

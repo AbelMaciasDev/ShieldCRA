@@ -1,19 +1,22 @@
-/* Lógica interactiva completa de ShieldCRA con internacionalización convergente en 6 idiomas UE */
+/* Lógica interactiva v1.1.0 de ShieldCRA:
+   Escáner CRA + Clasificador interactivo + Inspector de Release + Badge SVG + Tema Claro/Oscuro + 6 idiomas UE */
 
 (() => {
   const { getLang, setLang, t, applyDomTranslations } = window.ShieldI18n;
 
   const STATE = {
     token: localStorage.getItem("shieldcra_token") || "",
+    theme: localStorage.getItem("shieldcra_theme") || "dark",
     lastScan: null,
     dashboard: null,
     plans: [],
     timerInterval: null,
     authMode: "login",
     vaultVerifiedCount: null,
+    wizard: { delivery: "software", func: "none", ai: "yes" },
+    inspectedRelease: null,
   };
 
-  // Claves de características traducidas por cada plan de precios
   const PLAN_FEATURE_KEYS = {
     free: ["plan_free_f1", "plan_free_f2", "plan_free_f3", "plan_free_f4"],
     starter: ["plan_starter_f1", "plan_starter_f2", "plan_starter_f3", "plan_starter_f4", "plan_starter_f5"],
@@ -40,6 +43,15 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Gestión de tema oscuro / claro persistido
+  function applyTheme(theme) {
+    STATE.theme = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", STATE.theme);
+    localStorage.setItem("shieldcra_theme", STATE.theme);
+    const btn = $("#theme-toggle");
+    if (btn) btn.textContent = STATE.theme === "dark" ? "☀️" : "🌙";
+  }
+
   async function apiFetch(url, options = {}) {
     const headers = { ...(options.headers || {}) };
     if (STATE.token) headers["Authorization"] = `Bearer ${STATE.token}`;
@@ -60,7 +72,6 @@
     return resp.text();
   }
 
-  // Descarga autenticada de archivos PDF y SBOM
   async function downloadProtected(url, filename) {
     try {
       const resp = await fetch(url, {
@@ -89,19 +100,89 @@
     if (el) el.textContent = t("hero_deadline", { days });
   }
 
-  // Re-traduce absolutamente toda la interfaz (estática y dinámica) sin recargar la página
+  // Motor del Clasificador Interactivo EU CRA (Anexos III / IV + EU AI Act)
+  function renderWizardResult() {
+    const box = $("#wizard-result-box");
+    if (!box) return;
+    const { delivery, func, ai } = STATE.wizard;
+
+    let clsKey = "wiz_cls_default";
+    let routeKey = "wiz_route_mod_a";
+    let badgeClass = "badge-pass";
+
+    if (delivery === "saas" && func === "none") {
+      clsKey = "wiz_cls_nis2";
+      routeKey = "wiz_route_nis2";
+      badgeClass = "badge-info";
+    } else if (func === "crit") {
+      clsKey = "wiz_cls_crit";
+      routeKey = "wiz_route_crit";
+      badgeClass = "badge-critical";
+    } else if (func === "c2") {
+      clsKey = "wiz_cls_c2";
+      routeKey = "wiz_route_nb";
+      badgeClass = "badge-high";
+    } else if (func === "c1") {
+      clsKey = "wiz_cls_c1";
+      routeKey = "wiz_route_harm";
+      badgeClass = "badge-medium";
+    }
+
+    const aiNote = ai === "yes" ? t("wiz_ai_yes") : t("wiz_ai_no");
+
+    box.innerHTML = `
+      <div>
+        <div class="kpi-label" style="margin-bottom:6px;">${escapeHtml(t("wiz_res_scope"))}</div>
+        <div style="margin-bottom:12px;">
+          <span class="badge ${badgeClass}" style="font-size:0.78rem; padding:5px 11px;">${escapeHtml(t(clsKey))}</span>
+        </div>
+
+        <div class="kpi-label" style="margin-bottom:4px;">${escapeHtml(t("wiz_res_route"))}</div>
+        <p style="font-size:0.86rem; margin-bottom:12px;">${escapeHtml(t(routeKey))}</p>
+
+        <div class="kpi-label" style="margin-bottom:4px;">${escapeHtml(t("wiz_res_support"))}</div>
+        <p class="mono" style="font-size:0.78rem; color:var(--accent-bright); margin-bottom:12px;">${escapeHtml(t("wiz_support_val"))}</p>
+
+        <div class="item-row" style="font-size:0.8rem;">
+          <span class="badge ${ai === "yes" ? "badge-ai" : "badge-low"}">EU AI ACT</span>
+          <div style="margin-top:5px;" class="muted">${escapeHtml(aiNote)}</div>
+        </div>
+      </div>
+
+      <a href="#scanner" class="btn btn-primary btn-sm" style="width:100%;">${escapeHtml(t("wiz_res_cta"))}</a>
+    `;
+  }
+
   function applyAllTranslations() {
     document.title = t("page_title");
     applyDomTranslations(document);
     updateHeroDeadline();
+    renderWizardResult();
     renderPricing("#pricing-grid");
     if (STATE.lastScan) renderScanReport(STATE.lastScan);
     if (STATE.dashboard) renderDashboardViews(STATE.dashboard);
+    if (STATE.inspectedRelease) renderInspectorContent(STATE.inspectedRelease);
     $("#auth-modal-title").textContent =
       STATE.authMode === "login" ? t("auth_signin_title") : t("auth_register_title");
   }
 
-  // Renderizado visual del informe del escáner CRA
+  // Genera una plantilla SECURITY.md conforme a CRA para copiar en 1 clic
+  function buildSecurityMd(projectName) {
+    return [
+      `# Security Policy & Coordinated Vulnerability Disclosure — ${projectName}`,
+      "",
+      "This project follows **EU Cyber Resilience Act (Regulation 2024/2847)** vulnerability handling practices.",
+      "",
+      "## Reporting a Vulnerability",
+      "- **Security Contact:** security@your-domain.eu",
+      "- **Initial Acknowledgement:** Within 24 hours",
+      "- **ENISA Article 14:** Actively exploited vulnerabilities are triaged under mandatory 24h / 72h / 14-day EU timelines.",
+      "",
+      "## Supported Versions",
+      "Security updates are provided throughout the product's published support period.",
+    ].join("\n");
+  }
+
   function renderScanReport(report) {
     STATE.lastScan = report;
     const container = $("#scan-results");
@@ -154,7 +235,7 @@
               <span class="badge badge-ai">${escapeHtml(a.category)}</span>
             </div>
             <div class="muted">${escapeHtml(a.provider)} · ${escapeHtml(a.ai_act_role)}</div>
-            <div style="margin-top:4px; color:#d8b4fe;">${escapeHtml(a.risk_hint)}</div>
+            <div style="margin-top:4px; color:var(--purple);">${escapeHtml(a.risk_hint)}</div>
           </div>`
             )
             .join("");
@@ -186,7 +267,8 @@
             ${s.total_components} ${escapeHtml(t("res_components"))} · ${escapeHtml(t("res_ecosystems"))}: ${escapeHtml((s.ecosystems || []).join(", ") || t("res_none"))} · SHA-256: <code class="mono">${escapeHtml(report.report_sha256.slice(0, 14))}…</code>
           </div>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btn-copy-secmd">${escapeHtml(t("res_copy_secmd"))}</button>
           <button class="btn btn-ghost btn-sm" id="btn-download-public-sbom">${escapeHtml(t("res_download_sbom"))}</button>
           <button class="btn btn-emerald btn-sm" id="btn-upgrade-from-scan">${escapeHtml(t("res_archive_cta"))}</button>
         </div>
@@ -198,8 +280,8 @@
             <circle class="gauge-bg" cx="80" cy="80" r="${radius}"></circle>
             <circle class="gauge-fg" cx="80" cy="80" r="${radius}" stroke="${strokeColor}"
               stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
-            <text x="80" y="76" text-anchor="middle" fill="#f8fafc" font-size="34" font-weight="800">${score}</text>
-            <text x="80" y="98" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">${escapeHtml(t("res_grade", { grade: report.grade }))}</text>
+            <text x="80" y="76" text-anchor="middle" fill="var(--text-primary)" font-size="34" font-weight="800">${score}</text>
+            <text x="80" y="98" text-anchor="middle" fill="var(--text-secondary)" font-size="13" font-weight="700">${escapeHtml(t("res_grade", { grade: report.grade }))}</text>
           </svg>
           <div style="margin-top:8px;">
             <span class="badge ${s.bsi_compliant ? "badge-pass" : "badge-high"}">
@@ -242,6 +324,11 @@
 
     container.classList.remove("hidden");
 
+    $("#btn-copy-secmd").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildSecurityMd(report.project_name));
+      showToast(t("toast_secmd_copied"));
+    });
+
     $("#btn-download-public-sbom").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(report.sbom_cyclonedx, null, 2)], {
         type: "application/vnd.cyclonedx+json",
@@ -256,11 +343,8 @@
     });
 
     $("#btn-upgrade-from-scan").addEventListener("click", () => {
-      if (STATE.token) {
-        openDashboard();
-      } else {
-        loginDemo();
-      }
+      if (STATE.token) openDashboard();
+      else loginDemo();
     });
   }
 
@@ -277,7 +361,6 @@
     }
   }
 
-  // Renderizado de precios 100% traducido (landing y pestaña Billing del dashboard)
   function renderPricing(targetId, currentPlan = "") {
     const grid = $(targetId);
     if (!grid || !STATE.plans.length) return;
@@ -348,6 +431,105 @@
     });
   }
 
+  // Inspector detallado de un Release sellado en la Bóveda de 10 años
+  function renderInspectorContent(detail) {
+    STATE.inspectedRelease = detail;
+    const orgSlug = STATE.dashboard?.organization?.slug || "nordicedge-iot";
+    const badgePath = `/api/v1/badge/${encodeURIComponent(orgSlug)}/${encodeURIComponent(detail.product_slug)}.svg`;
+    const badgeMd = `![ShieldCRA Score](${window.location.origin}${badgePath})`;
+    const bsiChecks = detail.report?.bsi_validation?.checks || [];
+    const vulns = detail.report?.vulnerabilities || [];
+
+    $("#inspector-title").textContent = `${t("insp_title")} — ${detail.product_name} (${detail.version})`;
+    $("#inspector-body").innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;">
+        <span class="badge ${detail.cra_score >= 75 ? "badge-pass" : detail.cra_score >= 50 ? "badge-medium" : "badge-critical"}">${detail.cra_score}/100 (${escapeHtml(detail.grade)})</span>
+        <span class="badge badge-info">${escapeHtml(detail.cra_class)}</span>
+        <span class="mono muted" style="font-size:0.8rem;">${escapeHtml(t("th_retention"))}: ${escapeHtml(detail.retention_until)}</span>
+      </div>
+
+      <div class="sub-panel" style="margin-bottom:14px;">
+        <h4>${escapeHtml(t("insp_badge_title"))}</h4>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <img src="${badgePath}" alt="ShieldCRA Badge" style="height:24px;" />
+          <button class="btn btn-ghost btn-sm" id="btn-insp-copy-badge">${escapeHtml(t("btn_badge"))} Markdown</button>
+        </div>
+        <div class="code-block" style="margin-top:10px; padding:10px 12px; font-size:0.75rem;">${escapeHtml(badgeMd)}</div>
+      </div>
+
+      <div class="sub-panel" style="margin-bottom:14px;">
+        <h4>${escapeHtml(t("insp_hashes_title"))}</h4>
+        <div class="mono" style="font-size:0.76rem; word-break:break-all; display:flex; flex-direction:column; gap:5px;">
+          <div><span class="muted">Payload SHA-256:</span> ${escapeHtml(detail.payload_sha256)}</div>
+          <div><span class="muted">Previous Chain:</span> ${escapeHtml(detail.previous_hash)}</div>
+          <div><span class="muted">Sealed Chain:</span> <strong style="color:var(--emerald);">${escapeHtml(detail.chain_hash)}</strong></div>
+        </div>
+      </div>
+
+      <div class="results-cols">
+        <div class="sub-panel">
+          <h4>${escapeHtml(t("insp_bsi_title"))}</h4>
+          <div class="item-list" style="max-height:220px;">
+            ${bsiChecks
+              .map(
+                (c) => `
+              <div class="item-row">
+                <div class="item-row-top">
+                  <strong class="mono">${escapeHtml(c.code)}</strong>
+                  <span class="badge ${c.passed ? "badge-pass" : "badge-critical"}">${c.passed ? "PASS" : "FAIL"}</span>
+                </div>
+                <div class="muted" style="font-size:0.78rem;">${escapeHtml(c.title)}</div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>${escapeHtml(t("panel_vulns"))} <span class="badge badge-info">${vulns.length}</span></h4>
+          <div class="item-list" style="max-height:220px;">
+            ${
+              vulns.length === 0
+                ? `<div class="item-row"><span class="badge badge-pass">${escapeHtml(t("vuln_clean"))}</span> ${escapeHtml(t("vuln_none_desc"))}</div>`
+                : vulns
+                    .map(
+                      (v) => `
+                <div class="item-row">
+                  <div class="item-row-top">
+                    <strong class="mono">${escapeHtml(v.id)}</strong>
+                    <span class="badge badge-${v.severity.toLowerCase()}">${escapeHtml(v.severity)}</span>
+                  </div>
+                  <div class="muted" style="font-size:0.78rem;">${escapeHtml(v.package_name)}@${escapeHtml(v.package_version)}</div>
+                </div>`
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    $("#btn-insp-copy-badge").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(badgeMd);
+      showToast(t("toast_badge_copied"));
+    });
+  }
+
+  async function openReleaseInspector(releaseId) {
+    try {
+      const detail = await apiFetch(`/api/v1/releases/${releaseId}`);
+      renderInspectorContent(detail);
+      $("#inspector-modal").classList.remove("hidden");
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  function closeInspectorModal() {
+    $("#inspector-modal").classList.add("hidden");
+    STATE.inspectedRelease = null;
+  }
+
   function updateNavSessionUI() {
     const loggedIn = Boolean(STATE.token);
     $("#btn-nav-auth").classList.toggle("hidden", loggedIn);
@@ -359,12 +541,14 @@
   function showLanding() {
     $("#landing-view").classList.remove("hidden");
     $("#dashboard-view").classList.add("hidden");
+    $("#public-nav-links")?.classList.remove("hidden");
     clearInterval(STATE.timerInterval);
   }
 
   async function openDashboard() {
     $("#landing-view").classList.add("hidden");
     $("#dashboard-view").classList.remove("hidden");
+    $("#public-nav-links")?.classList.add("hidden");
     await loadDashboard();
   }
 
@@ -379,7 +563,6 @@
     return days > 0 ? `${days}d ${hrs}h ${mins}m` : `${hrs}h ${mins}m ${secs}s`;
   }
 
-  // Pinta todas las vistas dinámicas del Dashboard en el idioma activo
   function renderDashboardViews(data) {
     const org = data.organization;
     const k = data.kpis;
@@ -433,21 +616,25 @@
           <tr>
             <td><strong>${escapeHtml(r.product_name)}</strong><br><span class="mono muted">${escapeHtml(r.version)}</span></td>
             <td><span class="badge ${r.cra_score >= 75 ? "badge-pass" : r.cra_score >= 50 ? "badge-medium" : "badge-critical"}">${r.cra_score}/100 (${r.grade})</span></td>
-            <td class="mono">${r.components_count} deps · <span style="color:#fca5a5;">${r.vuln_critical}C</span> / <span style="color:#fdba74;">${r.vuln_high}H</span></td>
+            <td class="mono">${r.components_count} deps · <span style="color:#f87171;">${r.vuln_critical}C</span> / <span style="color:#fb923c;">${r.vuln_high}H</span></td>
             <td><span class="badge badge-ai">${r.ai_components_count} AI</span></td>
             <td class="mono">${escapeHtml(r.retention_until)}</td>
             <td class="mono muted" title="${escapeHtml(r.chain_hash)}">${escapeHtml(r.chain_hash.slice(0, 12))}…</td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:nowrap;">
-                <button class="btn btn-ghost btn-sm" style="white-space:nowrap;" data-dl-sbom="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_sbom"))}</button>
-                <button class="btn btn-primary btn-sm" style="white-space:nowrap;" data-dl-annex7="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_annex7"))}</button>
-                <button class="btn btn-emerald btn-sm" style="white-space:nowrap;" data-dl-annex5="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_annex5"))}</button>
+                <button class="btn btn-ghost btn-sm" data-inspect-rel="${r.id}">${escapeHtml(t("btn_inspect"))}</button>
+                <button class="btn btn-ghost btn-sm" data-dl-sbom="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_sbom"))}</button>
+                <button class="btn btn-primary btn-sm" data-dl-annex7="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_annex7"))}</button>
+                <button class="btn btn-emerald btn-sm" data-dl-annex5="${r.id}" data-ver="${escapeHtml(r.version)}">${escapeHtml(t("btn_annex5"))}</button>
               </div>
             </td>
           </tr>`
             )
             .join("");
 
+    $$("[data-inspect-rel]").forEach((b) =>
+      b.addEventListener("click", () => openReleaseInspector(b.dataset.inspectRel))
+    );
     $$("[data-dl-sbom]").forEach((b) =>
       b.addEventListener("click", () =>
         downloadProtected(`/api/v1/releases/${b.dataset.dlSbom}/sbom`, `sbom-${b.dataset.ver}.cdx.json`)
@@ -556,15 +743,15 @@
         <div class="countdown-box">
           <div class="countdown-pill">
             <div class="label">${escapeHtml(t("enisa_24h"))}</div>
-            <div class="timer" data-deadline="${inc.deadline_24h}" style="color:#fca5a5;">--</div>
+            <div class="timer" data-deadline="${inc.deadline_24h}" style="color:var(--red);">--</div>
           </div>
           <div class="countdown-pill">
             <div class="label">${escapeHtml(t("enisa_72h"))}</div>
-            <div class="timer" data-deadline="${inc.deadline_72h}" style="color:#fcd34d;">--</div>
+            <div class="timer" data-deadline="${inc.deadline_72h}" style="color:var(--amber);">--</div>
           </div>
           <div class="countdown-pill">
             <div class="label">${escapeHtml(t("enisa_final"))}</div>
-            <div class="timer" data-deadline="${inc.deadline_final}" style="color:#7dd3fc;">--</div>
+            <div class="timer" data-deadline="${inc.deadline_final}" style="color:var(--accent-bright);">--</div>
           </div>
         </div>
         <div class="muted" style="font-size:0.85rem;">${escapeHtml(inc.early_warning_notes || inc.mitigation_summary || "")}</div>
@@ -638,12 +825,29 @@
   }
 
   async function init() {
-    // Sincroniza selector de los 6 idiomas europeos con el idioma guardado o del navegador
+    applyTheme(STATE.theme);
+    $("#theme-toggle").addEventListener("click", () => {
+      applyTheme(STATE.theme === "dark" ? "light" : "dark");
+    });
+
     const langSel = $("#lang-select");
     langSel.value = getLang();
     langSel.addEventListener("change", () => {
       setLang(langSel.value);
       applyAllTranslations();
+    });
+
+    // Eventos del Clasificador Interactivo EU CRA
+    $$("[data-wiz-group]").forEach((group) => {
+      const key = group.getAttribute("data-wiz-group");
+      group.querySelectorAll(".pill-choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".pill-choice").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          STATE.wizard[key] = btn.getAttribute("data-val");
+          renderWizardResult();
+        });
+      });
     });
 
     updateNavSessionUI();
@@ -654,7 +858,6 @@
       renderPricing("#pricing-grid");
     } catch (_) {}
 
-    // Pestañas del escáner público
     $$("[data-scan-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.scanTab;
@@ -718,16 +921,22 @@
       showToast(t("toast_yaml_copied"));
     });
 
-    // Botones de navegación, modal accesible (Escape y clic fuera) y demo
     $("#btn-nav-demo").addEventListener("click", loginDemo);
     $("#btn-hero-demo").addEventListener("click", loginDemo);
     $("#btn-nav-auth").addEventListener("click", () => openAuthModal("login"));
     $("#btn-close-modal").addEventListener("click", closeAuthModal);
+    $("#btn-close-inspector").addEventListener("click", closeInspectorModal);
     $("#auth-modal").addEventListener("click", (e) => {
       if (e.target === $("#auth-modal")) closeAuthModal();
     });
+    $("#inspector-modal").addEventListener("click", (e) => {
+      if (e.target === $("#inspector-modal")) closeInspectorModal();
+    });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("#auth-modal").classList.contains("hidden")) closeAuthModal();
+      if (e.key === "Escape") {
+        if (!$("#auth-modal").classList.contains("hidden")) closeAuthModal();
+        if (!$("#inspector-modal").classList.contains("hidden")) closeInspectorModal();
+      }
     });
     $("#btn-nav-dashboard").addEventListener("click", openDashboard);
     $("#btn-nav-logout").addEventListener("click", logout);
@@ -874,7 +1083,6 @@
       }
     });
 
-    // Lanza automáticamente un escaneo de muestra inicial para mostrar valor inmediato al visitante
     runPublicScan(() =>
       apiFetch("/api/v1/public/scan/sample", {
         method: "POST",

@@ -19,6 +19,7 @@ ECOSYSTEM_PURL_TYPE = {
     "Go": "golang",
     "crates.io": "cargo",
     "Pub": "pub",
+    "Packagist": "composer",
     "Docker": "docker",
 }
 
@@ -461,6 +462,58 @@ def parse_dockerfile(content: str, source_file: str) -> list[Component]:
     return items
 
 
+def parse_gradle(content: str, source_file: str) -> list[Component]:
+    """Analiza dependencias Java/Kotlin en build.gradle y build.gradle.kts."""
+    items: list[Component] = []
+    # Soporta formato Groovy ('group:artifact:version') y Kotlin DSL ("group:artifact:version")
+    pattern = re.compile(
+        r"""(?:implementation|api|compileOnly|runtimeOnly|testImplementation)\s*\(?\s*['"]([A-Za-z0-9_.\-]+:[A-Za-z0-9_.\-]+):([A-Za-z0-9_.+\-]+)['"]\s*\)?"""
+    )
+    for match in pattern.finditer(content):
+        name, raw_ver = match.group(1), match.group(2)
+        version, pinned = _clean_version(raw_ver)
+        items.append(
+            Component(
+                name=name,
+                version=version,
+                ecosystem="Maven",
+                purl=build_purl("Maven", name, version),
+                source_file=source_file,
+                pinned=pinned,
+            )
+        )
+    return items
+
+
+def parse_composer_json(content: str, source_file: str) -> list[Component]:
+    """Analiza dependencias PHP en composer.json."""
+    items: list[Component] = []
+    try:
+        data = json.loads(content)
+    except Exception:
+        return items
+
+    for section in ("require", "require-dev"):
+        deps = data.get(section, {}) or {}
+        if not isinstance(deps, dict):
+            continue
+        for name, raw_ver in deps.items():
+            if name.lower() == "php" or name.lower().startswith("ext-"):
+                continue
+            version, pinned = _clean_version(str(raw_ver))
+            items.append(
+                Component(
+                    name=name,
+                    version=version,
+                    ecosystem="Packagist",
+                    purl=build_purl("Packagist", name, version),
+                    source_file=source_file,
+                    pinned=pinned,
+                )
+            )
+    return items
+
+
 def parse_manifest(file_path: str, content: str) -> list[Component]:
     """Despacha el archivo al parser correspondiente según su nombre."""
     norm = file_path.replace("\\", "/")
@@ -478,6 +531,10 @@ def parse_manifest(file_path: str, content: str) -> list[Component]:
         return parse_requirements_txt(content, norm)
     if name == "pom.xml":
         return parse_pom_xml(content, norm)
+    if name in {"build.gradle", "build.gradle.kts"}:
+        return parse_gradle(content, norm)
+    if name == "composer.json":
+        return parse_composer_json(content, norm)
     if name == "go.mod":
         return parse_go_mod(content, norm)
     if name == "cargo.lock":

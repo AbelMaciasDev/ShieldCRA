@@ -20,7 +20,9 @@
 
 | Capability | Description |
 | :--- | :--- |
-| **Multi-Ecosystem SBOM Engine** | Parses Python (`requirements.txt`, `pyproject.toml`, `poetry.lock`), Node (`package.json`, `package-lock.json`), Java (`pom.xml`), Go (`go.mod`), Rust (`Cargo.lock`), Flutter (`pubspec.yaml`/`pubspec.lock`), and `Dockerfile`. |
+| **Multi-Ecosystem SBOM Engine** | Parses 9 ecosystems: Python (`requirements.txt`, `pyproject.toml`, `poetry.lock`), Node (`package.json`, `package-lock.json`), Java (`pom.xml`), **Gradle/Kotlin (`build.gradle` / `.kts`)**, **PHP (`composer.json`)**, Go (`go.mod`), Rust (`Cargo.lock`), Flutter (`pubspec.yaml`/`pubspec.lock`), and `Dockerfile`. |
+| **Interactive EU CRA Class Wizard** | 15-second interactive scope & class classifier (Default Module A vs. Important Class I/II vs. Critical Annex IV + EU AI Act Art. 50 check). |
+| **Release Audit Inspector & Live SVG Badge** | Inspect sealed release BSI checks, vulnerabilities, and SHA-256 chain hashes in-app, plus embed live SVG readiness badges (`/api/v1/badge/{org}/{product}.svg`) in GitHub READMEs. |
 | **CycloneDX 1.6 & BSI TR-03183-2** | Generates machine-readable CycloneDX 1.6 SBOMs with PURLs, creator metadata, timestamps, SHA-256 digests, and validates strict BSI TR-03183-2 compliance. |
 | **OSV.dev & CISA KEV Intelligence** | Detects known vulnerabilities and flags actively exploited flaws (CISA KEV) that trigger mandatory **24-hour ENISA early warnings**. |
 | **EU AI Act BOM (Comply Once)** | Automatically detects AI/LLM SDKs (`openai`, `anthropic`, `google-genai`, `langchain`, `torch`, `onnxruntime`, etc.) and maps Art. 50 transparency & Annex III review obligations. |

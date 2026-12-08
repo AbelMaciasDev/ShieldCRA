@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shieldcra"
-version = "1.0.0"
+version = "1.1.0"
 description = "EU Cyber Resilience Act (CRA) & EU AI Act compliance engine, CycloneDX 1.6 / BSI TR-03183-2 SBOM validator, and developer-first SaaS platform."
 readme = "README.md"
 requires-python = ">=3.10"
