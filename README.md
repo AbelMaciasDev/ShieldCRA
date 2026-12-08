@@ -3,7 +3,10 @@
 [![EU CRA](https://img.shields.io/badge/EU%20CRA-Regulation%202024%2F2847-2563eb)](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)
 [![BSI TR-03183-2](https://img.shields.io/badge/SBOM-CycloneDX%201.6%20%2F%20BSI%20TR--03183--2-10b981)](https://www.bsi.bund.de/)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Art.%2050%20AI%20BOM-a855f7)](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+[![Live Demo EU](https://img.shields.io/badge/Live%20Demo-Frankfurt%20EU-10b981)](https://shieldcra-eu.onrender.com)
 [![License](https://img.shields.io/badge/License-Open--Core%20AGPL--3.0%20%7C%20Commercial-0ea5e9)](LICENSE)
+
+> **Live EU Demo & Free CRA Readiness Scanner:** https://shieldcra-eu.onrender.com (Hosted in Frankfurt, EU — click **1-Click Demo** to explore the SaaS Vault, ENISA Art. 14 War Room, and Annex VII / Annex V CE PDFs, or visit `/security/nordicedge-iot` for the live CVD portal).
 
 **ShieldCRA** is a developer-first **EU RegTech SaaS & Open-Core CLI/GitHub Action** that automates compliance for European software vendors, IoT manufacturers, and tech agencies facing the **EU Cyber Resilience Act (CRA)** and **EU AI Act**.
 
