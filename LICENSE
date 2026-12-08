@@ -1,0 +1,26 @@
+ShieldCRA Dual License (Open-Core)
+==================================
+Copyright (c) 2026 Abel Macias / ShieldCRA
+
+ShieldCRA is available under a dual-licensing model:
+
+1. Open-Source License (AGPL-3.0-or-later)
+   The CLI, SBOM engine, and Community Edition source code may be used,
+   modified, and distributed under the terms of the GNU Affero General Public
+   License v3.0 or later (https://www.gnu.org/licenses/agpl-3.0.en.html).
+   If you run a modified version as a network service, you must make the
+   complete corresponding source code available under AGPL-3.0.
+
+2. Commercial License (LicenseRef-ShieldCRA-Commercial)
+   Organizations, software vendors, IoT manufacturers, and agencies that wish
+   to use ShieldCRA without AGPL-3.0 obligations—or require the managed EU
+   cloud SaaS, 10-year immutable compliance vault, white-label Annex VII/V PDF
+   generation, ENISA Article 14 workflow, or enterprise SLA—must obtain a
+   commercial subscription or license from ShieldCRA (https://shieldcra.eu).
+
+Disclaimer:
+   ShieldCRA automates technical compliance evidence, SBOM generation, and
+   draft regulatory documentation under Regulation (EU) 2024/2847 (CRA) and
+   Regulation (EU) 2024/1689 (AI Act). It does not constitute legal advice or
+   replace third-party conformity assessments by Notified Bodies where
+   legally required for Important (Class I/II) or Critical products.

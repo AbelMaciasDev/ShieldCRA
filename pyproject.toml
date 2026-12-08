@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shieldcra"
+version = "1.0.0"
+description = "EU Cyber Resilience Act (CRA) & EU AI Act compliance engine, CycloneDX 1.6 / BSI TR-03183-2 SBOM validator, and developer-first SaaS platform."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later OR LicenseRef-ShieldCRA-Commercial" }
+authors = [
+  { name = "Abel Macias", email = "security@shieldcra.eu" }
+]
+keywords = ["cra", "cyber-resilience-act", "ai-act", "sbom", "cyclonedx", "bsi-tr-03183", "devsecops", "compliance", "eu"]
+dependencies = [
+  "requests>=2.31.0",
+  "rich>=13.7.0",
+  "click>=8.1.7",
+]
+
+[project.optional-dependencies]
+saas = [
+  "fastapi>=0.103.0",
+  "uvicorn[standard]>=0.23.0",
+  "pydantic>=2.5.0",
+  "python-multipart>=0.0.9",
+  "fpdf2>=2.7.9",
+  "stripe>=10.0.0",
+]
+dev = [
+  "pytest>=8.0.0",
+  "httpx>=0.27.0",
+]
+
+[project.scripts]
+shieldcra = "shieldcra.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["shieldcra*", "backend*"]

@@ -1,0 +1,26 @@
+# Blueprint de despliegue 1-clic en Render (región Frankfurt UE para cumplimiento RGPD)
+services:
+  - type: web
+    name: shieldcra-eu
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: OSV_ONLINE_LOOKUP
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shieldcra-pg-eu
+          property: connectionString
+
+databases:
+  - name: shieldcra-pg-eu
+    region: frankfurt
+    plan: starter
+    databaseName: shieldcra
+    user: shieldcra

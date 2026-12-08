@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldCRA — EU Cyber Resilience Act (CRA) &amp; EU AI Act Compliance Copilot</title>
+  <meta name="description" content="Automate BSI TR-03183-2 CycloneDX 1.6 SBOMs, ENISA Art. 14 24h alerts, EU AI Act BOM, and 10-year Annex VII / Annex V CE documentation from GitHub CI/CD." />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Barra de navegación principal -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="brand-home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span>ShieldCRA</span>
+        <span class="brand-tag" data-i18n="nav_tag">EU REGTECH</span>
+      </a>
+
+      <nav class="nav-links" id="public-nav-links">
+        <a href="#scanner" data-i18n="nav_scanner">Live Scanner</a>
+        <a href="#features" data-i18n="nav_features">Platform</a>
+        <a href="#ci-action" data-i18n="nav_action">GitHub Action</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select class="lang-select" id="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="es">ES · Español</option>
+          <option value="de">DE · Deutsch</option>
+          <option value="fr">FR · Français</option>
+          <option value="it">IT · Italiano</option>
+          <option value="pt">PT · Português</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="btn-nav-demo" data-i18n="btn_demo">1-Click Demo</button>
+        <button class="btn btn-primary btn-sm" id="btn-nav-auth" data-i18n="btn_signin">Sign In</button>
+        <button class="btn btn-ghost btn-sm hidden" id="btn-nav-dashboard" data-i18n="btn_dashboard">Dashboard</button>
+        <button class="btn btn-ghost btn-sm hidden" id="btn-nav-logout" data-i18n="btn_logout">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- ==================== VISTA LANDING COMERCIAL ==================== -->
+  <div id="landing-view">
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="deadline-pill">
+          <span class="pulse-dot"></span>
+          <span id="cra-countdown-text">ENISA Art. 14 active · Full EU CRA CE marking mandatory in 368 days (Dec 11, 2027)</span>
+        </div>
+
+        <h1>
+          <span data-i18n="hero_title_1">EU Cyber Resilience Act &amp; AI Act compliance</span>
+          <span class="gradient-text" data-i18n="hero_title_2">automated from GitHub.</span>
+        </h1>
+
+        <p class="lead" data-i18n="hero_lead">
+          Turn every software or IoT release into a BSI TR-03183-2 CycloneDX 1.6 SBOM, scan OSV/KEV vulnerabilities,
+          track ENISA 24h Art. 14 deadlines, and generate signed Annex VII &amp; Annex V CE PDFs archived for 10 years.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#scanner" class="btn btn-primary btn-lg" data-i18n="cta_scan">Run Free CRA Readiness Scan</a>
+          <button class="btn btn-emerald btn-lg" id="btn-hero-demo" data-i18n="cta_demo">Launch Interactive SaaS Demo</button>
+          <a href="#pricing" class="btn btn-ghost btn-lg" data-i18n="cta_pricing">View EU Plans (from €79/mo)</a>
+        </div>
+
+        <div class="trust-strip">
+          <span class="trust-chip">CycloneDX 1.6</span>
+          <span class="trust-chip">BSI TR-03183-2</span>
+          <span class="trust-chip" data-i18n="chip_enisa">ENISA Art. 14 (24h/72h/14d)</span>
+          <span class="trust-chip" data-i18n="chip_ai">EU AI Act Art. 50 BOM</span>
+          <span class="trust-chip" data-i18n="chip_pdf">Annex VII &amp; Annex V PDF</span>
+          <span class="trust-chip" data-i18n="chip_vault">10-Year SHA-256 Vault</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Escáner CRA Gratuito Interactivo -->
+    <section class="section" id="scanner">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker" data-i18n="scanner_kicker">FREE INSTANT DIAGNOSTIC · NO SIGNUP REQUIRED</div>
+          <h2 data-i18n="scanner_title">Check your EU CRA &amp; AI Act Readiness Score</h2>
+          <p data-i18n="scanner_sub">Scan a public GitHub repository, paste any dependency lockfile, or test a realistic European product sample right now.</p>
+        </div>
+
+        <div class="card scanner-shell">
+          <div class="tabs">
+            <button class="tab-btn active" data-scan-tab="samples" data-i18n="tab_samples">1-Click Samples</button>
+            <button class="tab-btn" data-scan-tab="github" data-i18n="tab_github">Public GitHub Repo</button>
+            <button class="tab-btn" data-scan-tab="paste" data-i18n="tab_paste">Paste / Upload Lockfile</button>
+          </div>
+
+          <!-- Pestaña 1: Muestras en 1 clic -->
+          <div id="scan-tab-samples">
+            <div class="sample-grid">
+              <button class="sample-card" data-sample-id="iot-edge-gateway">
+                <div class="item-row-top">
+                  <h4 data-i18n="sample_1_title">IoT Edge Gateway</h4>
+                  <span class="badge badge-ai" data-i18n="sample_1_badge">AI + Docker</span>
+                </div>
+                <p data-i18n="sample_1_desc">Python FastAPI + ONNX + Gemini SDK + Dockerfile. Shows CVEs &amp; AI Act gaps.</p>
+              </button>
+              <button class="sample-card" data-sample-id="saas-ai-copilot">
+                <div class="item-row-top">
+                  <h4 data-i18n="sample_2_title">B2B SaaS AI Copilot</h4>
+                  <span class="badge badge-critical" data-i18n="sample_2_badge">KEV 24h Alert</span>
+                </div>
+                <p data-i18n="sample_2_desc">Next.js + OpenAI + LangChain. Triggers ENISA Art. 14 active exploit warning.</p>
+              </button>
+              <button class="sample-card" data-sample-id="hardened-spring-api">
+                <div class="item-row-top">
+                  <h4 data-i18n="sample_3_title">Hardened Spring API</h4>
+                  <span class="badge badge-pass" data-i18n="sample_3_badge">High Score</span>
+                </div>
+                <p data-i18n="sample_3_desc">Java Spring Boot + SECURITY.md + security.txt + CI + existing SBOM.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestaña 2: Repositorio público de GitHub -->
+          <div id="scan-tab-github" class="hidden">
+            <div class="input-row">
+              <input type="text" class="input" id="input-github-url" data-i18n-placeholder="ph_github_url" placeholder="https://github.com/owner/repo" />
+              <button class="btn btn-primary" id="btn-scan-github" data-i18n="btn_analyze_repo">Analyze Repository</button>
+            </div>
+            <p class="muted" style="font-size:0.82rem; margin-top:10px;" data-i18n="github_help">
+              Supports Python, Node.js, Java/Maven, Go, Rust, Flutter/Dart, and Dockerfiles without cloning or storing source code.
+            </p>
+          </div>
+
+          <!-- Pestaña 3: Pegar o subir manifiesto -->
+          <div id="scan-tab-paste" class="hidden">
+            <div class="input-row" style="margin-bottom:10px;">
+              <select class="select" id="select-manifest-name" style="max-width:220px;">
+                <option value="requirements.txt">requirements.txt (Python)</option>
+                <option value="package.json">package.json (Node.js)</option>
+                <option value="pom.xml">pom.xml (Java Maven)</option>
+                <option value="go.mod">go.mod (Go)</option>
+                <option value="Cargo.lock">Cargo.lock (Rust)</option>
+                <option value="pubspec.yaml">pubspec.yaml (Flutter)</option>
+                <option value="Dockerfile">Dockerfile (Container)</option>
+              </select>
+              <input type="text" class="input" id="input-paste-project" value="my-eu-product" data-i18n-placeholder="ph_project_name" placeholder="Project name" />
+              <input type="file" class="input" id="input-upload-file" style="max-width:260px;" />
+            </div>
+            <textarea class="textarea" id="textarea-manifest" data-i18n-placeholder="ph_manifest" placeholder="Paste your lockfile here..."></textarea>
+            <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary" id="btn-scan-paste" data-i18n="btn_analyze_manifest">Analyze Manifest</button>
+            </div>
+          </div>
+
+          <!-- Estado de carga -->
+          <div id="scan-loading" class="hidden" style="text-align:center; padding:32px 0;">
+            <p class="mono" style="color:var(--accent-bright);" data-i18n="scan_loading">Scanning manifests...</p>
+          </div>
+
+          <!-- Resultados del escáner -->
+          <div id="scan-results" class="scan-results hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid de Funcionalidades -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker" data-i18n="features_kicker">COMPLY ONCE · EU CRA + EU AI ACT</div>
+          <h2 data-i18n="features_title">Built for European software teams, not €50k consultancies</h2>
+          <p data-i18n="features_sub">Everything required before affixing the CE mark and surviving post-market audits.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card">
+            <div class="bento-icon">🛡️</div>
+            <h3 data-i18n="feat_1_title">BSI TR-03183-2 &amp; CycloneDX 1.6</h3>
+            <p data-i18n="feat_1_desc">Generates verifiable machine-readable SBOMs across Python, Node, Java, Go, Rust, Flutter, and Docker.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon">⏱️</div>
+            <h3 data-i18n="feat_2_title">ENISA Art. 14 Incident War Room</h3>
+            <p data-i18n="feat_2_desc">Live 24-hour early warning, 72-hour notification, and 14-day final report countdowns.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon">📄</div>
+            <h3 data-i18n="feat_3_title">Annex VII &amp; Annex V (CE) PDFs</h3>
+            <p data-i18n="feat_3_desc">Auto-compiles your Technical Documentation File (Annex VII) and EU Declaration of Conformity (Annex V).</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon">🔐</div>
+            <h3 data-i18n="feat_4_title">10-Year Immutable SHA-256 Vault</h3>
+            <p data-i18n="feat_4_desc">CRA requires retaining technical documentation for 10 years. Every archived release is cryptographically hash-chained.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon">🤖</div>
+            <h3 data-i18n="feat_5_title">Automatic EU AI Act BOM</h3>
+            <p data-i18n="feat_5_desc">Detects OpenAI, Gemini, Anthropic, LangChain, PyTorch, and ONNX SDKs automatically.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon">📬</div>
+            <h3 data-i18n="feat_6_title">Hosted CVD Portal &amp; security.txt</h3>
+            <p data-i18n="feat_6_desc">Instant public vulnerability disclosure page and RFC 9116 security.txt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloque GitHub Action -->
+    <section class="section" id="ci-action">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker" data-i18n="ci_kicker">DROP-IN CI/CD AUTOMATION</div>
+          <h2 data-i18n="ci_title">Drop 8 lines of YAML into GitHub Actions</h2>
+          <p data-i18n="ci_sub">Enforce CRA compliance gates on every pull request and archive signed SBOMs automatically on release tags.</p>
+        </div>
+        <div class="code-block">
+<pre id="snippet-gh-action">name: EU CRA &amp; AI Act Compliance Gate
+on: [pull_request, release]
+
+jobs:
+  shieldcra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AbelMaciasDev/ShieldCRA/action@v1
+        with:
+          fail-under: "75"
+          sbom-out: "sbom.cdx.json"
+          api-key: ${{ secrets.SHIELDCRA_API_KEY }}
+          product-id: "1"</pre>
+          <button class="btn btn-ghost btn-sm" id="btn-copy-yaml" style="position:absolute; top:14px; right:14px;" data-i18n="btn_copy_yaml">Copy YAML</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Precios -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker" data-i18n="pricing_kicker">TRANSPARENT EU PRICING · CANCEL ANYTIME</div>
+          <h2 data-i18n="pricing_title">Start free in CI/CD. Upgrade when you archive for CE marking.</h2>
+          <p data-i18n="pricing_sub">Hosted in the EU (Frankfurt). Commercial AGPL-free licensing included on paid tiers.</p>
+        </div>
+        <div class="pricing-grid" id="pricing-grid"></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px;">
+        <div>
+          <strong>ShieldCRA</strong> · <span data-i18n="footer_left">EU Cyber Resilience Act &amp; EU AI Act Automation.</span>
+        </div>
+        <div data-i18n="footer_right">
+          Compliance evidence automation — not formal legal counsel or a Notified Body assessment.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VISTA DASHBOARD SAAS ==================== -->
+  <div id="dashboard-view" class="dash-shell hidden">
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:22px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h1 id="dash-org-name" style="font-size:1.65rem; font-weight:800;">Organization</h1>
+            <span class="badge badge-info" id="dash-plan-badge">PLAN</span>
+          </div>
+          <p class="muted" id="dash-org-meta" style="font-size:0.86rem;"></p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btn-verify-vault" data-i18n="btn_verify_vault">Verify SHA-256 Chain</button>
+          <a class="btn btn-ghost btn-sm" id="link-open-cvd" href="/security/nordicedge-iot" target="_blank" data-i18n="btn_open_cvd">Open Public CVD Portal ↗</a>
+          <button class="btn btn-primary btn-sm" id="btn-back-landing" data-i18n="btn_public_scanner">Public Scanner</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid" id="dash-kpis"></div>
+
+      <!-- Pestañas del Dashboard -->
+      <div class="tabs">
+        <button class="tab-btn active" data-dash-tab="vault" data-i18n="dtab_vault">10-Year Vault &amp; Products</button>
+        <button class="tab-btn" data-dash-tab="enisa" data-i18n="dtab_enisa">ENISA Art. 14 War Room</button>
+        <button class="tab-btn" data-dash-tab="cvd" data-i18n="dtab_cvd">CVD Inbox &amp; security.txt</button>
+        <button class="tab-btn" data-dash-tab="cicd" data-i18n="dtab_cicd">CI/CD &amp; API Key</button>
+        <button class="tab-btn" data-dash-tab="billing" data-i18n="dtab_billing">Billing &amp; Stripe</button>
+      </div>
+
+      <!-- Panel 1: Bóveda 10 años y Productos -->
+      <section id="dash-tab-vault">
+        <div class="results-cols" style="margin-bottom:20px;">
+          <div class="card" style="padding:20px;">
+            <h3 style="margin-bottom:12px;" data-i18n="form_prod_title">Register Digital Product</h3>
+            <form id="form-new-product">
+              <div class="form-group">
+                <label data-i18n="lbl_prod_name">Product Name</label>
+                <input class="input" name="name" required data-i18n-placeholder="ph_prod_name" placeholder="e.g. SmartMeter Gateway v3" />
+              </div>
+              <div class="input-row" style="margin-bottom:12px;">
+                <div style="flex:1;">
+                  <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_cra_class">CRA Class</label>
+                  <select class="select" name="cra_class">
+                    <option value="default" data-i18n="opt_cra_default">Default (Module A Self-Assessment)</option>
+                    <option value="important_class_1" data-i18n="opt_cra_c1">Important Class I</option>
+                    <option value="important_class_2" data-i18n="opt_cra_c2">Important Class II</option>
+                    <option value="critical" data-i18n="opt_cra_crit">Critical Product</option>
+                  </select>
+                </div>
+                <div style="width:120px;">
+                  <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_support_yrs">Support (Yrs)</label>
+                  <input class="input" type="number" name="support_period_years" value="5" min="1" max="15" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lbl_repo_url">Repository URL (optional)</label>
+                <input class="input" name="repo_url" placeholder="https://github.com/org/repo" />
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="btn_add_product">Add Product</button>
+            </form>
+          </div>
+
+          <div class="card" style="padding:20px;">
+            <h3 style="margin-bottom:12px;" data-i18n="form_rel_title">Archive Signed Release (10-Year Retention)</h3>
+            <form id="form-archive-release">
+              <div class="input-row" style="margin-bottom:12px;">
+                <div style="flex:1;">
+                  <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_product">Product</label>
+                  <select class="select" name="product_id" id="select-release-product" required></select>
+                </div>
+                <div style="width:140px;">
+                  <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_release_tag">Release Tag</label>
+                  <input class="input" name="version" value="v1.0.1" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lbl_sample_or_manifest">Quick Sample OR Paste Manifest (requirements.txt / package.json)</label>
+                <select class="select" name="sample_id" id="select-release-sample" style="margin-bottom:8px;">
+                  <option value="" data-i18n="opt_use_manifest">-- Use pasted manifest below --</option>
+                  <option value="iot-edge-gateway" data-i18n="opt_sample_iot">Sample: IoT Edge Gateway (Python + AI)</option>
+                  <option value="saas-ai-copilot" data-i18n="opt_sample_saas">Sample: B2B SaaS AI Copilot (Next.js + OpenAI)</option>
+                  <option value="hardened-spring-api" data-i18n="opt_sample_spring">Sample: Hardened Spring API (Java)</option>
+                </select>
+                <textarea class="textarea" name="manifest_content" style="min-height:74px;" placeholder="fastapi==0.115.0&#10;openai==1.55.0"></textarea>
+              </div>
+              <button class="btn btn-emerald btn-sm" type="submit" data-i18n="btn_seal_release">Scan &amp; Seal in SHA-256 Vault</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="padding:22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <h3 data-i18n="vault_title">Immutable Release Vault (SHA-256 Hash-Chained)</h3>
+            <span id="vault-chain-status" class="badge badge-pass" data-i18n="vault_ready">Chain Ready</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_prod_ver">Product &amp; Version</th>
+                  <th data-i18n="th_score">CRA Score</th>
+                  <th data-i18n="th_deps">Components / Vulns</th>
+                  <th data-i18n="th_ai">AI BOM</th>
+                  <th data-i18n="th_retention">10-Yr Retention</th>
+                  <th data-i18n="th_hash">Chain Hash</th>
+                  <th data-i18n="th_exports">Official Exports</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-releases"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Sala de Crisis ENISA Art. 14 -->
+      <section id="dash-tab-enisa" class="hidden">
+        <div class="card" style="padding:22px; margin-bottom:20px;">
+          <h3 style="margin-bottom:12px;" data-i18n="enisa_new_title">Open ENISA Article 14 Incident (Mandatory 24h / 72h / 14d Timers)</h3>
+          <form id="form-new-incident">
+            <div class="input-row" style="margin-bottom:12px;">
+              <select class="select" name="product_id" id="select-incident-product" style="max-width:240px;" required></select>
+              <input class="input" name="title" required data-i18n-placeholder="ph_inc_title" placeholder="Incident title" />
+              <input class="input" name="cve_id" style="max-width:170px;" placeholder="CVE-2026-XXXX" />
+            </div>
+            <div class="input-row" style="margin-bottom:12px;">
+              <select class="select" name="incident_type" style="max-width:280px;">
+                <option value="actively_exploited_vuln" data-i18n="opt_inc_vuln">Actively Exploited Vulnerability (14d Final)</option>
+                <option value="severe_incident" data-i18n="opt_inc_severe">Severe Security Incident (1m Final)</option>
+              </select>
+              <input class="input" name="affected_member_states" value="DE, ES, FR" data-i18n-placeholder="ph_eu_states" placeholder="Affected EU States" />
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="btn_start_clock">Start 24h Statutory Clock</button>
+            </div>
+          </form>
+        </div>
+        <div id="enisa-incidents-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </section>
+
+      <!-- Panel 3: Portal CVD y security.txt -->
+      <section id="dash-tab-cvd" class="hidden">
+        <div class="results-cols">
+          <div class="card" style="padding:22px;">
+            <h3 style="margin-bottom:12px;" data-i18n="cvd_inbox_title">Incoming Vulnerability Reports (CVD)</h3>
+            <div id="cvd-reports-list" class="item-list" style="max-height:460px;"></div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <h3 style="margin-bottom:10px;" data-i18n="cvd_sectxt_title">RFC 9116 security.txt &amp; Hosted Portal</h3>
+            <p class="muted" style="font-size:0.86rem; margin-bottom:14px;" data-i18n="cvd_sectxt_desc">
+              Publish this file at /.well-known/security.txt or link directly to your hosted ShieldCRA CVD page.
+            </p>
+            <div class="code-block"><pre id="preview-security-txt">Loading...</pre></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: CI/CD y API Key -->
+      <section id="dash-tab-cicd" class="hidden">
+        <div class="card" style="padding:24px;">
+          <h3 style="margin-bottom:10px;" data-i18n="cicd_title">CI/CD Ingestion API Key</h3>
+          <p class="muted" style="font-size:0.88rem; margin-bottom:14px;">
+            <span data-i18n="cicd_prefix_lbl">Current key prefix:</span> <code id="cicd-key-prefix" class="mono">scra_live_...</code>
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+            <button class="btn btn-primary btn-sm" id="btn-rotate-key" data-i18n="btn_rotate_key">Generate / Rotate CI API Key</button>
+          </div>
+          <div id="new-key-banner" class="code-block hidden" style="margin-bottom:18px; border-color:var(--emerald);"></div>
+          <h4 style="margin-bottom:10px;" data-i18n="cicd_quickstart">CLI &amp; GitHub Action Quickstart</h4>
+          <div class="code-block">
+<pre id="dash-cli-snippet">pip install shieldcra
+shieldcra scan . --sbom-out sbom.cdx.json --fail-under 75
+shieldcra upload . --api-url http://localhost:8000 --api-key $SHIELDCRA_API_KEY --product-id 1 --version v1.0.0</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 5: Facturación Stripe -->
+      <section id="dash-tab-billing" class="hidden">
+        <div class="pricing-grid" id="dash-pricing-grid"></div>
+      </section>
+    </div>
+  </div>
+  </main>
+
+  <!-- Modal de Autenticación (Login / Registro) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 id="auth-modal-title" data-i18n="auth_signin_title">Sign in to ShieldCRA</h3>
+        <button class="btn btn-ghost btn-sm" id="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tabs" style="margin-bottom:16px;">
+        <button class="tab-btn active" data-auth-mode="login" data-i18n="auth_tab_login">Sign In</button>
+        <button class="tab-btn" data-auth-mode="register" data-i18n="auth_tab_register">Create Free EU Account</button>
+      </div>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label data-i18n="lbl_work_email">Work Email</label>
+          <input class="input" type="email" name="email" value="demo@shieldcra.eu" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_password">Password</label>
+          <input class="input" type="password" name="password" value="ShieldCRA2026!" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit" data-i18n="btn_signin">Sign In</button>
+      </form>
+
+      <form id="form-register" class="hidden">
+        <div class="form-group">
+          <label data-i18n="lbl_org_name">Company / Organization Name</label>
+          <input class="input" name="org_name" required placeholder="Acme Robotics GmbH" />
+        </div>
+        <div class="input-row" style="margin-bottom:12px;">
+          <div style="flex:1;">
+            <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_full_name">Full Name</label>
+            <input class="input" name="full_name" required placeholder="Abel Macias" />
+          </div>
+          <div style="width:100px;">
+            <label style="font-size:0.8rem; color:#cbd5e1;" data-i18n="lbl_country">Country</label>
+            <input class="input" name="country" value="ES" maxlength="2" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_work_email">Work Email</label>
+          <input class="input" type="email" name="email" required placeholder="cto@company.eu" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_password_min">Password (min. 8 chars)</label>
+          <input class="input" type="password" name="password" minlength="8" required />
+        </div>
+        <button class="btn btn-emerald" style="width:100%;" type="submit" data-i18n="btn_create_vault">Create EU Compliance Vault</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

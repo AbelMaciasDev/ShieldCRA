@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coordinated Vulnerability Disclosure (CVD) Portal — ShieldCRA</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark">🛡️</div>
+        <span>ShieldCRA</span>
+        <span class="brand-tag" data-i18n="cvd_nav_tag">CVD PORTAL</span>
+      </a>
+      <div class="nav-actions">
+        <select class="lang-select" id="cvd-lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="es">ES · Español</option>
+          <option value="de">DE · Deutsch</option>
+          <option value="fr">FR · Français</option>
+          <option value="it">IT · Italiano</option>
+          <option value="pt">PT · Português</option>
+        </select>
+        <a href="/" class="btn btn-ghost btn-sm" data-i18n="cvd_back">← Back to ShieldCRA</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:48px 24px 80px; max-width:780px;">
+    <div class="card" style="padding:32px;">
+      <span class="badge badge-pass" data-i18n="cvd_badge">EU CRA ANNEX I PART II (5) · CVD POLICY</span>
+      <h1 id="cvd-org-title" style="font-size:1.85rem; margin:12px 0 8px;" data-i18n="cvd_loading">Loading organization...</h1>
+      <p class="muted" id="cvd-org-desc" style="margin-bottom:20px;" data-i18n="cvd_policy_desc"></p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;">
+        <a id="cvd-sec-txt" href="#" target="_blank" class="btn btn-ghost btn-sm" data-i18n="cvd_view_sectxt">View RFC 9116 security.txt ↗</a>
+        <span class="trust-chip" id="cvd-email-chip">PSIRT: ...</span>
+      </div>
+
+      <form id="form-cvd-submit">
+        <div class="input-row" style="margin-bottom:14px;">
+          <div style="flex:1;">
+            <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="cvd_lbl_name">Your Name / Handle</label>
+            <input class="input" name="reporter_name" required data-i18n-placeholder="cvd_ph_name" placeholder="Security Researcher" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="cvd_lbl_email">Contact Email</label>
+            <input class="input" type="email" name="reporter_email" required placeholder="researcher@example.eu" />
+          </div>
+        </div>
+        <div class="input-row" style="margin-bottom:14px;">
+          <div style="flex:1;">
+            <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="cvd_lbl_prod">Affected Product &amp; Version</label>
+            <input class="input" name="affected_product" id="cvd-product-input" required data-i18n-placeholder="cvd_ph_prod" placeholder="Product name / version" />
+          </div>
+          <div style="width:180px;">
+            <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="cvd_lbl_sev">Estimated Severity</label>
+            <select class="select" name="severity">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH" selected>HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="cvd_lbl_title">Vulnerability Title</label>
+          <input class="input" name="title" required data-i18n-placeholder="cvd_ph_title" placeholder="Concise summary of the security flaw" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="cvd_lbl_desc">Technical Details &amp; Reproduction Steps</label>
+          <textarea class="textarea" name="description" required data-i18n-placeholder="cvd_ph_desc" placeholder="Include affected endpoints, PoC steps, and potential impact..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" style="width:100%;" data-i18n="cvd_btn_submit">Submit Encrypted Vulnerability Report</button>
+      </form>
+
+      <div id="cvd-confirmation" class="hidden" style="margin-top:20px; padding:18px; border-radius:12px; background:var(--emerald-bg); border:1px solid rgba(16,185,129,0.4);">
+        <strong style="color:#6ee7b7;" data-i18n="cvd_confirm_title">Report Received!</strong>
+        <p id="cvd-confirm-text" style="margin-top:6px; font-size:0.9rem;"></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/i18n.js"></script>
+  <script>
+    /* Sincroniza el portal público CVD con el motor i18n de 6 idiomas */
+    const { getLang, setLang, t, applyDomTranslations } = window.ShieldI18n;
+    const slug = window.location.pathname.split("/").filter(Boolean).pop();
+    let loadedOrg = null;
+
+    function refreshCvdText() {
+      document.title = t("cvd_page_title");
+      applyDomTranslations(document);
+      if (loadedOrg) {
+        document.getElementById("cvd-org-title").textContent = `${loadedOrg.organization} — ${t("cvd_heading_suffix")}`;
+      }
+    }
+
+    const langSel = document.getElementById("cvd-lang-select");
+    langSel.value = getLang();
+    langSel.addEventListener("change", () => {
+      setLang(langSel.value);
+      refreshCvdText();
+    });
+    refreshCvdText();
+
+    async function loadPortal() {
+      const resp = await fetch(`/api/v1/public/cvd/${encodeURIComponent(slug)}`);
+      if (!resp.ok) {
+        document.getElementById("cvd-org-title").textContent = t("cvd_not_found");
+        document.getElementById("form-cvd-submit").classList.add("hidden");
+        return;
+      }
+      const data = await resp.json();
+      loadedOrg = data;
+      document.getElementById("cvd-org-title").textContent = `${data.organization} — ${t("cvd_heading_suffix")}`;
+      document.getElementById("cvd-org-desc").textContent = t("cvd_policy_desc");
+      document.getElementById("cvd-email-chip").textContent = `PSIRT: ${data.security_email}`;
+      document.getElementById("cvd-sec-txt").href = `/api/v1/public/cvd/${encodeURIComponent(slug)}/security.txt`;
+      if (data.products && data.products.length) {
+        document.getElementById("cvd-product-input").value = data.products[0];
+      }
+    }
+
+    document.getElementById("form-cvd-submit").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const resp = await fetch(`/api/v1/public/cvd/${encodeURIComponent(slug)}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const res = await resp.json();
+      if (resp.ok) {
+        e.target.reset();
+        const box = document.getElementById("cvd-confirmation");
+        box.classList.remove("hidden");
+        document.getElementById("cvd-confirm-text").textContent =
+          `${t("cvd_tracking_code")}: ${res.tracking_code}. ${res.message}`;
+      }
+    });
+
+    loadPortal();
+  </script>
+</body>
+</html>

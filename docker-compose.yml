@@ -1,0 +1,34 @@
+# Orquestación local y VPS UE con ShieldCRA + PostgreSQL 16
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shieldcra
+      POSTGRES_PASSWORD: shieldcra_eu_password
+      POSTGRES_DB: shieldcra
+    volumes:
+      - shieldcra_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shieldcra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_URL: http://localhost:8000
+      DATABASE_URL: postgresql://shieldcra:shieldcra_eu_password@db:5432/shieldcra
+      JWT_SECRET: change-this-in-production-to-64-random-chars
+      OSV_ONLINE_LOOKUP: "true"
+
+volumes:
+  shieldcra_pgdata:

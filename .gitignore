@@ -1,0 +1,23 @@
+# Entornos virtuales y compilados Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+
+# Variables de entorno y bases de datos locales
+.env
+*.db
+*.sqlite3
+*.sqlite3-journal
+
+# Logs y temporales
+*.log
+tmp/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+name: "ShieldCRA — EU CRA & AI Act Compliance Gate"
+description: "Generate BSI TR-03183-2 CycloneDX 1.6 SBOMs, scan OSV/KEV vulnerabilities, detect EU AI Act BOM, and archive releases in ShieldCRA 10-Year Vault."
+author: "Abel Macias / ShieldCRA"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Ruta del proyecto a escanear"
+    required: false
+    default: "."
+  fail-under:
+    description: "Puntuación mínima CRA (0-100) requerida para aprobar el pipeline"
+    required: false
+    default: "0"
+  sbom-out:
+    description: "Archivo de salida para el SBOM CycloneDX 1.6 generado"
+    required: false
+    default: "sbom.cdx.json"
+  api-url:
+    description: "URL de tu instancia ShieldCRA para archivar en la Bóveda de 10 años"
+    required: false
+    default: ""
+  api-key:
+    description: "API Key de CI/CD de ShieldCRA (scra_live_...)"
+    required: false
+    default: ""
+  product-id:
+    description: "ID numérico del producto en ShieldCRA"
+    required: false
+    default: ""
+  release-version:
+    description: "Etiqueta de versión del release (por defecto GITHUB_REF_NAME)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configurar Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Instalar motor ShieldCRA
+      shell: bash
+      run: pip install --no-cache-dir "${{ github.action_path }}/.."
+
+    - name: Ejecutar diagnóstico CRA + AI Act y generar SBOM
+      shell: bash
+      run: |
+        VERSION="${{ inputs.release-version }}"
+        if [ -z "$VERSION" ]; then VERSION="${GITHUB_REF_NAME:-1.0.0}"; fi
+        shieldcra scan "${{ inputs.path }}" \
+          --version "$VERSION" \
+          --sbom-out "${{ inputs.sbom-out }}" \
+          --format markdown \
+          --fail-under "${{ inputs.fail-under }}" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Archivar release firmado en Bóveda 10 años (si se aporta API Key)
+      if: ${{ inputs.api-key != '' && inputs.api-url != '' && inputs.product-id != '' }}
+      shell: bash
+      run: |
+        VERSION="${{ inputs.release-version }}"
+        if [ -z "$VERSION" ]; then VERSION="${GITHUB_REF_NAME:-1.0.0}"; fi
+        shieldcra upload "${{ inputs.path }}" \
+          --api-url "${{ inputs.api-url }}" \
+          --api-key "${{ inputs.api-key }}" \
+          --product-id "${{ inputs.product-id }}" \
+          --version "$VERSION"

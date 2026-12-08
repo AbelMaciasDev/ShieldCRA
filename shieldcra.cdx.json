@@ -1,0 +1,422 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:19515380-d923-45ec-8647-351fac6cf841",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T13:29:54Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "ShieldCRA",
+          "version": "1.0.0",
+          "publisher": "ShieldCRA EU Compliance"
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "ShieldCRA CLI",
+        "email": "security@shieldcra.eu"
+      }
+    ],
+    "supplier": {
+      "name": "ShieldCRA CLI",
+      "url": [
+        "https://shieldcra.eu"
+      ],
+      "contact": [
+        {
+          "email": "security@shieldcra.eu"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:ShieldCRA@1.0.0",
+      "name": "ShieldCRA",
+      "version": "1.0.0",
+      "purl": "pkg:generic/ShieldCRA@1.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "container",
+      "bom-ref": "pkg:docker/python@3.12-slim",
+      "name": "python",
+      "version": "3.12-slim",
+      "purl": "pkg:docker/python@3.12-slim",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8fb2a12d0ac33048d168656ad607ea292627dd09af4b27eca5ba6b54282aa3d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "Docker"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "Dockerfile"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/click@8.1.7",
+      "name": "click",
+      "version": "8.1.7",
+      "purl": "pkg:pypi/click@8.1.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c077612e00daf803ab310ca5030812163054e8db5eb065088f3cd138178a32d6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/fastapi@0.103.0",
+      "name": "fastapi",
+      "version": "0.103.0",
+      "purl": "pkg:pypi/fastapi@0.103.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7d986b17f5476f79a3534aba39057dbd704bb13f511d45054df80d5c7e33722"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/fpdf2@2.7.9",
+      "name": "fpdf2",
+      "version": "2.7.9",
+      "purl": "pkg:pypi/fpdf2@2.7.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a203a8c778bffff1790fad4ec302deba1647358cce6e8c0442121b64e26bfab3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/httpx@0.27.0",
+      "name": "httpx",
+      "version": "0.27.0",
+      "purl": "pkg:pypi/httpx@0.27.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ab66acb3a22ac61664ffcd9a0259572b1f9f9a5964da10de47780be7216736d5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/psycopg2-binary@2.9.9",
+      "name": "psycopg2-binary",
+      "version": "2.9.9",
+      "purl": "pkg:pypi/psycopg2-binary@2.9.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1cbbd3bf6342389f8f88e2b8a4f44cab97ca3e5f9e0fdd9f2c5a120ed52d91ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pydantic@2.5.0",
+      "name": "pydantic",
+      "version": "2.5.0",
+      "purl": "pkg:pypi/pydantic@2.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "035445e7759fb68516de93f0670f9a1333541e9781a64589770114c93078c122"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pytest@8.0.0",
+      "name": "pytest",
+      "version": "8.0.0",
+      "purl": "pkg:pypi/pytest@8.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "13664e9c41fa278071237b495cf339f199a566380decca47632f100c2388f16f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/python-multipart@0.0.9",
+      "name": "python-multipart",
+      "version": "0.0.9",
+      "purl": "pkg:pypi/python-multipart@0.0.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4ef78432eb31116b6b53a90752d484a492d73f5a55fdce6470223f582a1aee9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/requests@2.31.0",
+      "name": "requests",
+      "version": "2.31.0",
+      "purl": "pkg:pypi/requests@2.31.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38b428c116fc361316daf2a1a6c9acdfb49d8b9d58fefc1594d7fc7b138b719e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/rich@13.7.0",
+      "name": "rich",
+      "version": "13.7.0",
+      "purl": "pkg:pypi/rich@13.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0063507d6216f6bc6bccce3d4483068d320b6eda57b742b59fcd9e5d5000a9db"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/stripe@10.0.0",
+      "name": "stripe",
+      "version": "10.0.0",
+      "purl": "pkg:pypi/stripe@10.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea0481101111cbba6bb81a7e5c164325dfe932b08b3972a0633f514b5bc228ab"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/uvicorn@0.23.0",
+      "name": "uvicorn",
+      "version": "0.23.0",
+      "purl": "pkg:pypi/uvicorn@0.23.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "10060914ee1380249d59d246d33f27a13757f8a10aab24cc906a17af8931051a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "shieldcra:ecosystem",
+          "value": "PyPI"
+        },
+        {
+          "name": "shieldcra:source_file",
+          "value": "pyproject.toml"
+        },
+        {
+          "name": "shieldcra:pinned",
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:ShieldCRA@1.0.0",
+      "dependsOn": [
+        "pkg:docker/python@3.12-slim",
+        "pkg:pypi/click@8.1.7",
+        "pkg:pypi/fastapi@0.103.0",
+        "pkg:pypi/fpdf2@2.7.9",
+        "pkg:pypi/httpx@0.27.0",
+        "pkg:pypi/psycopg2-binary@2.9.9",
+        "pkg:pypi/pydantic@2.5.0",
+        "pkg:pypi/pytest@8.0.0",
+        "pkg:pypi/python-multipart@0.0.9",
+        "pkg:pypi/requests@2.31.0",
+        "pkg:pypi/rich@13.7.0",
+        "pkg:pypi/stripe@10.0.0",
+        "pkg:pypi/uvicorn@0.23.0"
+      ]
+    }
+  ]
+}
