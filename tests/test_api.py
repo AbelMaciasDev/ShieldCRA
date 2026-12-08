@@ -60,12 +60,15 @@ def _asgi_request(
     status_code = 500
     resp_headers: dict[str, str] = {}
     body_chunks: list[bytes] = []
+    never_disconnect = asyncio.Event()
 
     async def receive() -> dict[str, Any]:
         nonlocal sent
         if not sent:
             sent = True
             return {"type": "http.request", "body": raw_body, "more_body": False}
+        # Mantiene la conexión abierta mientras FileResponse/StreamingResponse envía el cuerpo
+        await never_disconnect.wait()
         return {"type": "http.disconnect"}
 
     async def send(message: dict[str, Any]) -> None:
@@ -104,17 +107,35 @@ class TestShieldCRAAPI(unittest.TestCase):
         seed_module.seed_demo_data()
         cls.app = app_module.app
 
+        # Usa TestClient oficial de FastAPI cuando httpx está disponible (ej. GitHub Actions CI)
+        try:
+            from fastapi.testclient import TestClient
+
+            cls._client = TestClient(cls.app)
+        except Exception:
+            cls._client = None
+
+    def _req(
+        self,
+        method: str,
+        path: str,
+        json_body: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> Any:
+        if self._client is not None:
+            return self._client.request(method, path, json=json_body, headers=headers)
+        return _asgi_request(self.app, method, path, json_body=json_body, headers=headers)
+
     @classmethod
     def tearDownClass(cls) -> None:
         cls._tmp_dir.cleanup()
 
     def test_health_and_public_sample_scan(self) -> None:
-        r = _asgi_request(self.app, "GET", "/api/health")
+        r = self._req("GET", "/api/health")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["status"], "ok")
 
-        scan = _asgi_request(
-            self.app,
+        scan = self._req(
             "POST",
             "/api/v1/public/scan/sample",
             json_body={"sample_id": "iot-edge-gateway"},
@@ -127,55 +148,54 @@ class TestShieldCRAAPI(unittest.TestCase):
 
     def test_demo_auth_vault_pdfs_enisa_cvd_and_billing(self) -> None:
         # 1. Login Demo 1-clic
-        auth = _asgi_request(self.app, "POST", "/api/v1/auth/demo")
+        auth = self._req("POST", "/api/v1/auth/demo")
         self.assertEqual(auth.status_code, 200)
         token = auth.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
 
         # 2. Dashboard cargado con datos europeos
-        dash = _asgi_request(self.app, "GET", "/api/v1/dashboard", headers=headers)
+        dash = self._req("GET", "/api/v1/dashboard", headers=headers)
         self.assertEqual(dash.status_code, 200)
         d = dash.json()
         self.assertEqual(d["organization"]["slug"], "nordicedge-iot")
         self.assertGreaterEqual(len(d["releases"]), 3)
 
         # 3. Verificación de integridad de cadena SHA-256 en la Bóveda de 10 años
-        verify = _asgi_request(self.app, "GET", "/api/v1/vault/verify", headers=headers)
+        verify = self._req("GET", "/api/v1/vault/verify", headers=headers)
         self.assertEqual(verify.status_code, 200)
         self.assertTrue(verify.json()["valid"])
 
         # 4. Descarga real de PDFs Anexo VII y Anexo V (Declaración de Conformidad CE)
         first_rel_id = d["releases"][0]["id"]
-        pdf7 = _asgi_request(
-            self.app, "GET", f"/api/v1/releases/{first_rel_id}/pdf/annex-vii", headers=headers
+        pdf7 = self._req(
+            "GET", f"/api/v1/releases/{first_rel_id}/pdf/annex-vii", headers=headers
         )
         self.assertEqual(pdf7.status_code, 200)
         self.assertTrue(pdf7.content.startswith(b"%PDF-"))
 
-        pdf5 = _asgi_request(
-            self.app, "GET", f"/api/v1/releases/{first_rel_id}/pdf/annex-v", headers=headers
+        pdf5 = self._req(
+            "GET", f"/api/v1/releases/{first_rel_id}/pdf/annex-v", headers=headers
         )
         self.assertEqual(pdf5.status_code, 200)
         self.assertTrue(pdf5.content.startswith(b"%PDF-"))
 
         # 5. Descarga de borrador ENISA Art. 14 PDF
         inc_id = d["enisa_incidents"][0]["id"]
-        enisa_pdf = _asgi_request(
-            self.app, "GET", f"/api/v1/enisa/incidents/{inc_id}/pdf", headers=headers
+        enisa_pdf = self._req(
+            "GET", f"/api/v1/enisa/incidents/{inc_id}/pdf", headers=headers
         )
         self.assertEqual(enisa_pdf.status_code, 200)
         self.assertTrue(enisa_pdf.content.startswith(b"%PDF-"))
 
         # 6. Portal público CVD + security.txt + envío de reporte anónimo
-        sec_txt = _asgi_request(self.app, "GET", "/api/v1/public/cvd/nordicedge-iot/security.txt")
+        sec_txt = self._req("GET", "/api/v1/public/cvd/nordicedge-iot/security.txt")
         self.assertEqual(sec_txt.status_code, 200)
         self.assertIn("Contact: mailto:", sec_txt.text)
         self.assertIn("Preferred-Languages: en, es, de, fr, it, pt", sec_txt.text)
         self.assertEqual(sec_txt.headers.get("x-content-type-options"), "nosniff")
         self.assertEqual(sec_txt.headers.get("x-frame-options"), "DENY")
 
-        cvd_sub = _asgi_request(
-            self.app,
+        cvd_sub = self._req(
             "POST",
             "/api/v1/public/cvd/nordicedge-iot/report",
             json_body={
@@ -191,8 +211,7 @@ class TestShieldCRAAPI(unittest.TestCase):
         self.assertIn("CVD-", cvd_sub.json()["tracking_code"])
 
         # 7. Checkout de plan (modo simulación) + rotación de API Key CI/CD + ingesta CI
-        chk = _asgi_request(
-            self.app,
+        chk = self._req(
             "POST",
             "/api/v1/billing/checkout",
             headers=headers,
@@ -201,13 +220,13 @@ class TestShieldCRAAPI(unittest.TestCase):
         self.assertEqual(chk.status_code, 200)
         self.assertEqual(chk.json()["plan"], "agency")
 
-        rot = _asgi_request(self.app, "POST", "/api/v1/org/api-key/rotate", headers=headers)
+        rot = self._req("POST", "/api/v1/org/api-key/rotate", headers=headers)
         self.assertEqual(rot.status_code, 200)
         api_key = rot.json()["api_key"]
         self.assertTrue(api_key.startswith("scra_live_"))
 
         # Verifica que la landing HTML sirve correctamente
-        idx = _asgi_request(self.app, "GET", "/")
+        idx = self._req("GET", "/")
         self.assertEqual(idx.status_code, 200)
         self.assertIn("ShieldCRA", idx.text)
 

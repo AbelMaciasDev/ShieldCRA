@@ -158,7 +158,7 @@ def _render_pdf(title: str, subtitle: str, sections: list[tuple[str, list[str]]]
                 pdf.multi_cell(0, 5.2, _ascii_safe(line))
             pdf.ln(3)
 
-        raw_out = pdf.output(dest="S")
+        raw_out = pdf.output()
         return bytes(raw_out) if isinstance(raw_out, (bytes, bytearray)) else str(raw_out).encode("latin-1")
     except Exception:
         return _render_pdf_fallback(title, subtitle, sections)
